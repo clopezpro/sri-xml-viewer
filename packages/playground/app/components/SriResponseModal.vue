@@ -69,18 +69,18 @@ const jsonFormatted = computed<string>(() => {
 const tabs = computed(() => [
   {
     label: 'Mensajes del SRI',
-    icon: 'i-carbon-notification',
+    icon: 'i-heroicons-bell',
     slot: 'messages',
     badge: messages.value.length ? String(messages.value.length) : undefined
   },
   {
     label: 'XML SOAP Crudo',
-    icon: 'i-carbon-code',
+    icon: 'i-heroicons-code-bracket',
     slot: 'rawXml'
   },
   {
     label: 'Estructura JSON',
-    icon: 'i-carbon-data-structured',
+    icon: 'i-heroicons-code-bracket-square',
     slot: 'json'
   }
 ])
@@ -129,7 +129,7 @@ function downloadRawXml() {
         class="space-y-4"
       >
         <!-- Resumen de metadatos de la consulta -->
-        <div class="p-3 bg-muted/50 border border-default rounded-xl grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3 text-xs">
+        <div class="p-3 bg-muted/50 border border-accented rounded-xl grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3 text-xs">
           <div>
             <span class="text-muted block text-[10px] uppercase font-bold tracking-wider">Estado SRI</span>
             <div class="mt-1">
@@ -166,7 +166,7 @@ function downloadRawXml() {
 
           <div
             v-if="response.claveAcceso"
-            class="sm:col-span-2 md:col-span-4 flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-default"
+            class="sm:col-span-2 md:col-span-4 flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-accented"
           >
             <div class="min-w-0">
               <span class="text-muted block text-[10px] uppercase font-bold tracking-wider">Clave de Acceso Consultada</span>
@@ -178,7 +178,7 @@ function downloadRawXml() {
               size="xs"
               variant="ghost"
               color="neutral"
-              :icon="copiedClave ? 'i-carbon-checkmark' : 'i-carbon-copy'"
+              :icon="copiedClave ? 'i-heroicons-check' : 'i-heroicons-clipboard-document'"
               :label="copiedClave ? 'Copiada' : 'Copiar clave'"
               @click="copyText(response.claveAcceso || '', 'clave')"
             />
@@ -197,11 +197,11 @@ function downloadRawXml() {
             <div class="mt-3 space-y-3">
               <div
                 v-if="messages.length === 0"
-                class="py-8 text-center border border-dashed border-default rounded-xl space-y-2"
+                class="py-8 text-center border border-dashed border-accented rounded-xl space-y-2"
               >
                 <div class="w-8 h-8 rounded-full bg-muted flex items-center justify-center mx-auto text-muted">
                   <UIcon
-                    name="i-carbon-checkmark"
+                    name="i-heroicons-check"
                     class="w-4 h-4 text-success"
                   />
                 </div>
@@ -216,7 +216,7 @@ function downloadRawXml() {
               <div
                 v-for="(msg, idx) in messages"
                 :key="idx"
-                class="p-3 rounded-xl border border-default bg-default space-y-2 text-xs"
+                class="p-3 rounded-xl border border-accented bg-default space-y-2 text-xs"
               >
                 <div class="flex items-center justify-between gap-2 flex-wrap">
                   <div class="flex items-center gap-1.5">
@@ -242,7 +242,7 @@ function downloadRawXml() {
 
                 <div
                   v-if="msg.informacionAdicional"
-                  class="p-2 rounded-lg bg-muted/60 border border-default text-[11px] font-mono text-muted break-words"
+                  class="p-2 rounded-lg bg-muted/60 border border-accented text-[11px] font-mono text-muted break-words"
                 >
                   <span class="font-bold text-highlighted block mb-0.5">Información adicional SRI:</span>
                   {{ msg.informacionAdicional }}
@@ -263,7 +263,7 @@ function downloadRawXml() {
                     size="xs"
                     variant="soft"
                     color="neutral"
-                    :icon="copiedXml ? 'i-carbon-checkmark' : 'i-carbon-copy'"
+                    :icon="copiedXml ? 'i-heroicons-check' : 'i-heroicons-clipboard-document'"
                     :label="copiedXml ? 'Copiado' : 'Copiar XML'"
                     :disabled="!rawXml"
                     @click="copyText(rawXml, 'xml')"
@@ -272,7 +272,7 @@ function downloadRawXml() {
                     size="xs"
                     variant="soft"
                     color="primary"
-                    icon="i-carbon-download"
+                    icon="i-heroicons-arrow-down-tray"
                     label="Descargar XML"
                     :disabled="!rawXml"
                     @click="downloadRawXml"
@@ -282,14 +282,14 @@ function downloadRawXml() {
 
               <div
                 v-if="rawXml"
-                class="rounded-xl border border-default overflow-hidden bg-muted/40"
+                class="rounded-xl border border-accented overflow-hidden bg-muted/40"
               >
                 <pre class="p-3 text-[11px] font-mono leading-relaxed overflow-x-auto max-h-[380px] whitespace-pre-wrap break-all text-default select-all"><code>{{ rawXml }}</code></pre>
               </div>
 
               <div
                 v-else
-                class="py-8 text-center border border-dashed border-default rounded-xl text-xs text-muted"
+                class="py-8 text-center border border-dashed border-accented rounded-xl text-xs text-muted"
               >
                 No se recibió un payload XML en bruto en esta respuesta.
               </div>
@@ -307,7 +307,7 @@ function downloadRawXml() {
                   size="xs"
                   variant="soft"
                   color="neutral"
-                  :icon="copiedJson ? 'i-carbon-checkmark' : 'i-carbon-copy'"
+                  :icon="copiedJson ? 'i-heroicons-check' : 'i-heroicons-clipboard-document'"
                   :label="copiedJson ? 'Copiado' : 'Copiar JSON'"
                   :disabled="!jsonFormatted"
                   @click="copyText(jsonFormatted, 'json')"
@@ -316,7 +316,7 @@ function downloadRawXml() {
 
               <div
                 v-if="jsonFormatted"
-                class="rounded-xl border border-default overflow-hidden bg-muted/40"
+                class="rounded-xl border border-accented overflow-hidden bg-muted/40"
               >
                 <pre class="p-3 text-[11px] font-mono leading-relaxed overflow-x-auto max-h-[380px] whitespace-pre-wrap break-all text-default select-all"><code>{{ jsonFormatted }}</code></pre>
               </div>

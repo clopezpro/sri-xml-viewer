@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, computed } from 'vue'
+import { ref, computed, watch } from 'vue'
 import {
   type IStoredComprobante,
   getTipoComprobanteLabel
@@ -17,6 +17,14 @@ const emit = defineEmits<{
 
 const isOpen = ref(false)
 const searchQuery = ref('')
+const confirmingClear = ref(false)
+
+watch(isOpen, (open) => {
+  if (!open) {
+    confirmingClear.value = false
+    searchQuery.value = ''
+  }
+})
 
 const filteredItems = computed(() => {
   const query = searchQuery.value.trim().toLowerCase()
@@ -36,9 +44,12 @@ function handleSelect(item: IStoredComprobante) {
 }
 
 function handleClear() {
-  if (confirm('¿Estás seguro de que deseas eliminar todos los comprobantes guardados en este navegador?')) {
-    emit('clear')
+  if (!confirmingClear.value) {
+    confirmingClear.value = true
+    return
   }
+  confirmingClear.value = false
+  emit('clear')
 }
 </script>
 
@@ -48,18 +59,18 @@ function handleClear() {
     placement="bottom"
   >
     <UButton
-      icon="i-carbon-catalog"
+      icon="i-heroicons-clock"
       color="neutral"
       variant="outline"
       aria-label="Historial local de comprobantes"
       @click="isOpen = true"
     >
+      <span class="hidden sm:inline">Historial</span>
       <UBadge
         :label="String(items.length)"
         size="xs"
         variant="subtle"
         :color="items.length > 0 ? 'primary' : 'neutral'"
-        class="px-1 py-0 min-w-4 text-[10px]"
       />
     </UButton>
   </UTooltip>
@@ -71,22 +82,6 @@ function handleClear() {
   >
     <template #body>
       <div class="space-y-4">
-        <!-- Declaración explícita de privacidad / almacenamiento local -->
-        <div class="p-3 bg-info/10 border border-info/20 rounded-xl flex items-start gap-2.5 text-xs text-default">
-          <UIcon
-            name="i-carbon-security"
-            class="w-4 h-4 text-info shrink-0 mt-0.5"
-          />
-          <div class="space-y-1">
-            <p class="font-bold text-highlighted">
-              Almacenamiento exclusivo en este navegador
-            </p>
-            <p class="text-muted leading-relaxed">
-              Estos archivos están guardados únicamente de forma local en la memoria de su navegador (IndexedDB). No se encuentran en ninguna base de datos externa ni se transmiten a servidores de terceros.
-            </p>
-          </div>
-        </div>
-
         <!-- Filtro si hay más de 4 elementos -->
         <div v-if="items.length > 4">
           <UInput
@@ -96,7 +91,7 @@ function handleClear() {
             autocapitalize="none"
             spellcheck="false"
             aria-label="Filtrar comprobantes guardados"
-            icon="i-carbon-search"
+            icon="i-heroicons-magnifying-glass"
             placeholder="Filtrar por clave de acceso, tipo o ambiente..."
             size="sm"
             class="w-full"
@@ -106,11 +101,11 @@ function handleClear() {
         <!-- Estado vacío -->
         <div
           v-if="items.length === 0"
-          class="py-8 text-center space-y-2 border border-dashed border-default rounded-xl"
+          class="py-8 text-center space-y-2 border border-dashed border-accented rounded-xl"
         >
           <div class="w-10 h-10 rounded-full bg-muted flex items-center justify-center mx-auto text-muted">
             <UIcon
-              name="i-carbon-document-blank"
+              name="i-heroicons-document"
               class="w-5 h-5"
             />
           </div>
@@ -138,10 +133,11 @@ function handleClear() {
           <div
             v-for="item in filteredItems"
             :key="item.claveAcceso"
-            class="p-2.5 bg-muted/40 hover:bg-muted/80 border border-default rounded-xl flex items-center justify-between gap-3 transition-colors"
+            class="p-2.5 bg-muted/40 hover:bg-muted/80 border border-accented rounded-xl flex items-center justify-between gap-3 transition-colors"
           >
-            <div
-              class="min-w-0 flex-1 cursor-pointer"
+            <button
+              type="button"
+              class="min-w-0 flex-1 text-left"
               @click="handleSelect(item)"
             >
               <div class="flex items-center gap-1.5 mb-1 flex-wrap">
@@ -170,12 +166,12 @@ function handleClear() {
               >
                 {{ item.claveAcceso }}
               </p>
-            </div>
+            </button>
 
             <div class="flex items-center gap-1 shrink-0">
               <UButton
                 size="xs"
-                icon="i-carbon-play"
+                icon="i-heroicons-arrow-right"
                 variant="soft"
                 color="primary"
                 title="Cargar comprobante"
@@ -184,7 +180,7 @@ function handleClear() {
               />
               <UButton
                 size="xs"
-                icon="i-carbon-trash-can"
+                icon="i-heroicons-trash"
                 variant="ghost"
                 color="error"
                 title="Eliminar de IndexedDB"
@@ -207,10 +203,10 @@ function handleClear() {
           <UButton
             v-if="items.length > 0"
             size="xs"
-            variant="ghost"
+            :variant="confirmingClear ? 'solid' : 'ghost'"
             color="error"
-            icon="i-carbon-trash-can"
-            label="Vaciar todo"
+            icon="i-heroicons-trash"
+            :label="confirmingClear ? 'Confirmar vaciado' : 'Vaciar todo'"
             @click="handleClear"
           />
           <UButton
