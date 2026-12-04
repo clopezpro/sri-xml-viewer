@@ -591,7 +591,7 @@ useHead({
 
 <template>
   <UApp>
-    <div class="app-shell flex min-h-dvh flex-col bg-default">
+    <div class="app-shell flex min-h-dvh flex-col bg-muted">
       <a
         href="#main-content"
         class="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:rounded-lg focus:bg-primary focus:px-3 focus:py-2 focus:text-xs focus:font-semibold focus:text-inverted"
@@ -658,7 +658,7 @@ useHead({
       <main
         id="main-content"
         tabindex="-1"
-        class="mx-auto w-full max-w-2xl flex-1 border-x border-b border-accented px-4 py-6 focus:outline-none"
+        class="mx-auto w-full max-w-2xl flex-1 border-x border-b border-accented bg-default px-4 py-3 focus:outline-none"
       >
         <search class="block">
           <form
@@ -852,7 +852,7 @@ useHead({
 
         <!-- Visor del RIDE -->
          </main>
-         <div class="mx-auto w-full max-w-4xl flex-1 ">
+         <div class="mx-auto w-full max-w-4xl flex-1 bg-default">
           <div
             v-if="xmlInput"
             class="sri-xml-viewer mt-6 mb-2 overflow-hidden rounded-none border-dashed border border-accented bg-default"

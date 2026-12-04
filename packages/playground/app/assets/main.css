@@ -10,10 +10,14 @@
   --ui-radius: 0.625rem;
 }
 
-/* Tema: ajustes de tokens semánticos */
+/* Tema: ajustes de tokens semánticos — paleta esmeralda sutil
+   La página (bg-muted) va tintada de verde y las columnas/tarjetas (bg)
+   más claras, para dar profundidad estilo x.com. */
 :root, .light {
-  --ui-bg: var(--ui-color-neutral-50);
-  --ui-bg-muted: var(--ui-color-neutral-100);
+  --ui-bg: #ffffff;
+  --ui-bg-muted: #eff6f2;
+  --ui-bg-elevated: #f6faf8;
+  --ui-bg-accented: #e3f0e9;
   --ui-text-inverted: var(--ui-color-neutral-50);
 }
 
@@ -21,8 +25,10 @@
   --ui-bg-inverted: var(--ui-color-neutral-50);
   --ui-text-highlighted: var(--ui-color-neutral-50);
   --ui-border-inverted: var(--ui-color-neutral-50);
-  --ui-bg: var(--ui-color-neutral-900);
-  --ui-bg-muted: var(--ui-color-neutral-800);
+  --ui-bg: #12201b;
+  --ui-bg-muted: #0b1411;
+  --ui-bg-elevated: #172b23;
+  --ui-bg-accented: #1e382f;
   --ui-text-inverted: var(--ui-color-neutral-900);
 }
 
@@ -31,6 +37,8 @@
 }
 
 body {
+  /* La página se pinta del fondo tintado (lo que se ve al hacer overscroll) */
+  background-color: var(--ui-bg-muted);
   font-size-adjust: from-font;
   line-height: 1.5;
 }
