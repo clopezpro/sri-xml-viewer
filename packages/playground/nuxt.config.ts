@@ -3,8 +3,18 @@ export default defineNuxtConfig({
   compatibilityDate: '2025-07-15',
   telemetry: false,
   devtools: { enabled: true },
-  modules: ['@nuxt/ui', '@vercel/analytics'],
+  modules: ['@nuxt/eslint', '@nuxt/ui', '@vercel/analytics'],
   css: ['~/assets/main.css'],
+  ui: {
+    // Valida las clases de Tailwind contra el tema (tokens semánticos) y app.config.ts
+    eslint: {
+      rules: {
+        'no-palette-colors': 'warn',
+        'no-conflicting-classes': 'warn',
+        'no-unknown-classes': 'off'
+      }
+    }
+  },
   devServer: {
     port: 4007,
     host: '0.0.0.0', // Allows access from other devices on the network

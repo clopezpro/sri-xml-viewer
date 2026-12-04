@@ -5,6 +5,8 @@ import pluginReact from 'eslint-plugin-react'
 export default tseslint.config(
   {
     ignores: [
+      // El playground tiene su propio ESLint (Nuxt ESLint + Nuxt UI)
+      'packages/playground/**',
       '**/.nuxt/**',
       '**/.output/**',
       '**/dist/**',
