@@ -871,89 +871,101 @@ useHead({
               </div>
             </div>
           </div>
-          <!-- Placeholder: mensaje tipeado + skeleton del RIDE -->
+          <!-- Placeholder: skeleton durante la consulta, mensaje tipeado sin comprobante -->
           <div
             v-else
             class="mt-6 mb-2 overflow-hidden rounded-none border border-dashed border-accented bg-default print:hidden"
             :aria-busy="loading ? 'true' : undefined"
           >
-            <div class="flex flex-col items-center px-4 py-10 text-center sm:py-12">
+            <!-- Consulta en curso: skeleton del RIDE -->
+            <template v-if="loading">
+              <p
+                role="status"
+                class="flex items-center justify-center gap-2 border-b border-dashed border-accented px-4 py-3 text-center text-sm text-muted"
+              >
+                <UIcon
+                  name="i-heroicons-arrow-path"
+                  class="size-4 shrink-0 animate-spin motion-reduce:animate-none"
+                />
+                <span>Consultando el comprobante…</span>
+              </p>
+
+              <div
+                class="animate-pulse space-y-6 p-4 motion-reduce:animate-none sm:p-6"
+                aria-hidden="true"
+              >
+                <!-- Membrete: emisor y clave de acceso -->
+                <div class="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+                  <div class="flex items-start gap-3">
+                    <div class="size-14 shrink-0 rounded-md bg-elevated" />
+                    <div class="space-y-2">
+                      <div class="h-4 w-40 rounded-md bg-elevated" />
+                      <div class="h-3 w-56 rounded-md bg-elevated" />
+                      <div class="h-3 w-32 rounded-md bg-elevated" />
+                    </div>
+                  </div>
+
+                  <div class="w-full space-y-2 sm:w-64">
+                    <div class="h-3 w-24 rounded-md bg-elevated" />
+                    <div class="h-9 w-full rounded-md bg-elevated" />
+                    <div class="h-3 w-28 rounded-md bg-elevated" />
+                  </div>
+                </div>
+
+                <!-- Datos del comprobante -->
+                <div class="grid grid-cols-1 gap-3 sm:grid-cols-3">
+                  <div
+                    v-for="n in 3"
+                    :key="`dato-${n}`"
+                    class="h-14 rounded-md bg-elevated"
+                  />
+                </div>
+
+                <!-- Detalle -->
+                <div class="space-y-2">
+                  <div class="h-8 w-full rounded-md bg-accented" />
+                  <div
+                    v-for="n in 5"
+                    :key="`fila-${n}`"
+                    class="flex items-center gap-3"
+                  >
+                    <div class="h-5 w-16 shrink-0 rounded-md bg-elevated" />
+                    <div class="h-5 flex-1 rounded-md bg-elevated" />
+                    <div class="h-5 w-20 shrink-0 rounded-md bg-elevated" />
+                    <div class="h-5 w-20 shrink-0 rounded-md bg-elevated" />
+                    <div class="h-5 w-24 shrink-0 rounded-md bg-elevated" />
+                  </div>
+                </div>
+
+                <!-- Totales -->
+                <div class="flex justify-end">
+                  <div class="w-full space-y-2 sm:w-64">
+                    <div class="h-4 w-full rounded-md bg-elevated" />
+                    <div class="h-4 w-5/6 rounded-md bg-elevated" />
+                    <div class="h-6 w-2/3 rounded-md bg-accented" />
+                  </div>
+                </div>
+              </div>
+            </template>
+
+            <!-- Sin comprobante cargado: mensaje con efecto de tipeo -->
+            <div v-else class="flex flex-col items-center px-4 py-10 text-center sm:py-12">
               <UIcon
-                :name="loading ? 'i-heroicons-arrow-path' : 'i-heroicons-document-text'"
-                :class="['mb-3 size-8 shrink-0 text-muted', loading && 'animate-spin motion-reduce:animate-none']"
+                name="i-heroicons-document-text"
+                class="mb-3 size-8 shrink-0 text-muted"
               />
               <p
                 class="text-base font-medium text-highlighted sm:text-lg"
-                :aria-label="loading ? undefined : placeholderMessage"
+                :aria-label="placeholderMessage"
               >
-                <span v-if="loading">Consultando el comprobante…</span>
-                <template v-else>
-                  <span aria-hidden="true">{{ typedMessage }}</span><span
-                    aria-hidden="true"
-                    class="typewriter-caret ml-0.5 inline-block h-[1.05em] w-0.5 bg-primary"
-                  />
-                </template>
+                <span aria-hidden="true">{{ typedMessage }}</span><span
+                  aria-hidden="true"
+                  class="typewriter-caret ml-0.5 inline-block h-[1.05em] w-0.5 bg-primary"
+                />
               </p>
               <p class="mt-2 max-w-md text-sm text-muted">
                 Busca por clave de acceso, sube un archivo XML o pega el contenido del comprobante.
               </p>
-            </div>
-
-            <div
-              class="animate-pulse space-y-6 border-t border-dashed border-accented p-4 motion-reduce:animate-none sm:p-6"
-              aria-hidden="true"
-            >
-              <!-- Membrete: emisor y clave de acceso -->
-              <div class="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-                <div class="flex items-start gap-3">
-                  <div class="size-14 shrink-0 rounded-md bg-elevated" />
-                  <div class="space-y-2">
-                    <div class="h-4 w-40 rounded-md bg-elevated" />
-                    <div class="h-3 w-56 rounded-md bg-elevated" />
-                    <div class="h-3 w-32 rounded-md bg-elevated" />
-                  </div>
-                </div>
-
-                <div class="w-full space-y-2 sm:w-64">
-                  <div class="h-3 w-24 rounded-md bg-elevated" />
-                  <div class="h-9 w-full rounded-md bg-elevated" />
-                  <div class="h-3 w-28 rounded-md bg-elevated" />
-                </div>
-              </div>
-
-              <!-- Datos del comprobante -->
-              <div class="grid grid-cols-1 gap-3 sm:grid-cols-3">
-                <div
-                  v-for="n in 3"
-                  :key="`dato-${n}`"
-                  class="h-14 rounded-md bg-elevated"
-                />
-              </div>
-
-              <!-- Detalle -->
-              <div class="space-y-2">
-                <div class="h-8 w-full rounded-md bg-accented" />
-                <div
-                  v-for="n in 5"
-                  :key="`fila-${n}`"
-                  class="flex items-center gap-3"
-                >
-                  <div class="h-5 w-16 shrink-0 rounded-md bg-elevated" />
-                  <div class="h-5 flex-1 rounded-md bg-elevated" />
-                  <div class="h-5 w-20 shrink-0 rounded-md bg-elevated" />
-                  <div class="h-5 w-20 shrink-0 rounded-md bg-elevated" />
-                  <div class="h-5 w-24 shrink-0 rounded-md bg-elevated" />
-                </div>
-              </div>
-
-              <!-- Totales -->
-              <div class="flex justify-end">
-                <div class="w-full space-y-2 sm:w-64">
-                  <div class="h-4 w-full rounded-md bg-elevated" />
-                  <div class="h-4 w-5/6 rounded-md bg-elevated" />
-                  <div class="h-6 w-2/3 rounded-md bg-accented" />
-                </div>
-              </div>
             </div>
           </div>
         </div>
