@@ -11,4 +11,13 @@
 
 body {
   font-size-adjust: from-font;
+  line-height: 1.5;
+}
+
+h1, h2, h3, th {
+  text-wrap: balance;
+}
+
+p {
+  text-wrap: pretty;
 }
