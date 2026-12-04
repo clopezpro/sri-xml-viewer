@@ -1,4 +1,14 @@
 @import "tailwindcss";
 @import "@nuxt/ui";
 
-/* ← solo esto */
+@theme {
+  --font-sans: 'Geist', sans-serif;
+}
+
+:root {
+  color-scheme: light dark;
+}
+
+body {
+  font-size-adjust: from-font;
+}

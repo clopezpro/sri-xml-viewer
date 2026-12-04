@@ -882,7 +882,10 @@ useHead({
           <!-- Raw Textarea Input -->
           <div class="space-y-2">
             <div class="flex items-center justify-between">
-              <label class="text-[10px] font-black text-dimmed uppercase tracking-wider">Contenido XML Raw</label>
+              <label
+                for="xml-raw-input"
+                class="text-[10px] font-black text-dimmed uppercase tracking-wider"
+              >Contenido XML Raw</label>
               <div class="flex gap-2">
                 <UButton 
                   v-if="xmlInput" 
@@ -907,6 +910,7 @@ useHead({
               </div>
             </div>
             <UTextarea 
+              id="xml-raw-input"
               v-model="xmlInput" 
               placeholder="Pega el contenido XML de tu comprobante aquí..." 
               color="neutral"
@@ -1113,6 +1117,7 @@ useHead({
             >
               <div class="w-16 h-16 bg-primary/10 text-primary rounded-full flex items-center justify-center mx-auto mb-4">
                 <svg
+                  aria-hidden="true"
                   class="w-8 h-8"
                   fill="none"
                   viewBox="0 0 24 24"
