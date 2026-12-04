@@ -124,6 +124,7 @@ function getEmissionName(val: string): string {
         class="inline-flex items-center justify-center w-12 h-12 rounded-full bg-red-100 dark:bg-red-900/40 text-red-600 dark:text-red-400 mb-3"
       >
         <svg
+          aria-hidden="true"
           class="w-6 h-6"
           fill="none"
           viewBox="0 0 24 24"

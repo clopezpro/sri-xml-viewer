@@ -20,6 +20,8 @@
    defaults if they are not defined.
    ============================================================ */
 .visor-xml-container {
+  color-scheme: light dark;
+
   --visor-primary: var(--ui-primary, #16a34a);
   --visor-error: var(--ui-error, #dc2626);
 
@@ -39,11 +41,62 @@
   --visor-border: var(--ui-border, #e5e7eb);
   --visor-border-muted: var(--ui-border-muted, #f3f4f6);
   --visor-border-accented: var(--ui-border-accented, #d1d5db);
+
+  @supports (color: light-dark(white, black)) {
+    --visor-primary: var(--ui-primary, light-dark(#16a34a, #22c55e));
+    --visor-error: var(--ui-error, light-dark(#dc2626, #ef4444));
+
+    --visor-text: var(--ui-text, light-dark(#374151, #e5e7eb));
+    --visor-text-highlighted: var(--ui-text-highlighted, light-dark(#111827, #ffffff));
+    --visor-text-dimmed: var(--ui-text-dimmed, light-dark(#9ca3af, #6b7280));
+    --visor-text-muted: var(--ui-text-muted, light-dark(#6b7280, #9ca3af));
+    --visor-text-toned: var(--ui-text-toned, light-dark(#4b5563, #d1d5db));
+    --visor-text-inverted: var(--ui-text-inverted, light-dark(#ffffff, #111827));
+
+    --visor-bg: var(--ui-bg, light-dark(#ffffff, #0f172a));
+    --visor-bg-muted: var(--ui-bg-muted, light-dark(#f9fafb, #1e293b));
+    --visor-bg-elevated: var(--ui-bg-elevated, light-dark(#f3f4f6, #334155));
+    --visor-bg-accented: var(--ui-bg-accented, light-dark(#e5e7eb, #475569));
+    --visor-bg-inverted: var(--ui-bg-inverted, light-dark(#111827, #f8fafc));
+
+    --visor-border: var(--ui-border, light-dark(#e5e7eb, #334155));
+    --visor-border-muted: var(--ui-border-muted, light-dark(#f3f4f6, #1e293b));
+    --visor-border-accented: var(--ui-border-accented, light-dark(#d1d5db, #475569));
+  }
 }
 
-/* Dark mode fallback (only applies when Nuxt UI or host is NOT defining them) */
-@media (prefers-color-scheme: dark) {
-  .visor-xml-container {
+/* Fallback for browsers without light-dark() support */
+@supports not (color: light-dark(white, black)) {
+  @media (prefers-color-scheme: dark) {
+    .visor-xml-container {
+      --visor-primary: var(--ui-primary, #22c55e);
+      --visor-error: var(--ui-error, #ef4444);
+
+      --visor-text: var(--ui-text, #e5e7eb);
+      --visor-text-highlighted: var(--ui-text-highlighted, #ffffff);
+      --visor-text-dimmed: var(--ui-text-dimmed, #6b7280);
+      --visor-text-muted: var(--ui-text-muted, #9ca3af);
+      --visor-text-toned: var(--ui-text-toned, #d1d5db);
+      --visor-text-inverted: var(--ui-text-inverted, #111827);
+
+      --visor-bg: var(--ui-bg, #0f172a);
+      --visor-bg-muted: var(--ui-bg-muted, #1e293b);
+      --visor-bg-elevated: var(--ui-bg-elevated, #334155);
+      --visor-bg-accented: var(--ui-bg-accented, #475569);
+      --visor-bg-inverted: var(--ui-bg-inverted, #f8fafc);
+
+      --visor-border: var(--ui-border, #334155);
+      --visor-border-muted: var(--ui-border-muted, #1e293b);
+      --visor-border-accented: var(--ui-border-accented, #475569);
+    }
+  }
+}
+
+/* Also support .dark class toggle on ancestor elements for dark mode */
+.dark .visor-xml-container {
+  color-scheme: dark;
+
+  @supports not (color: light-dark(white, black)) {
     --visor-primary: var(--ui-primary, #22c55e);
     --visor-error: var(--ui-error, #ef4444);
 
@@ -64,29 +117,6 @@
     --visor-border-muted: var(--ui-border-muted, #1e293b);
     --visor-border-accented: var(--ui-border-accented, #475569);
   }
-}
-
-/* Also support .dark class toggle on ancestor elements for dark mode */
-.dark .visor-xml-container {
-  --visor-primary: var(--ui-primary, #22c55e);
-  --visor-error: var(--ui-error, #ef4444);
-
-  --visor-text: var(--ui-text, #e5e7eb);
-  --visor-text-highlighted: var(--ui-text-highlighted, #ffffff);
-  --visor-text-dimmed: var(--ui-text-dimmed, #6b7280);
-  --visor-text-muted: var(--ui-text-muted, #9ca3af);
-  --visor-text-toned: var(--ui-text-toned, #d1d5db);
-  --visor-text-inverted: var(--ui-text-inverted, #111827);
-
-  --visor-bg: var(--ui-bg, #0f172a);
-  --visor-bg-muted: var(--ui-bg-muted, #1e293b);
-  --visor-bg-elevated: var(--ui-bg-elevated, #334155);
-  --visor-bg-accented: var(--ui-bg-accented, #475569);
-  --visor-bg-inverted: var(--ui-bg-inverted, #f8fafc);
-
-  --visor-border: var(--ui-border, #334155);
-  --visor-border-muted: var(--ui-border-muted, #1e293b);
-  --visor-border-accented: var(--ui-border-accented, #475569);
 }
 
 /* ============================================================
@@ -173,6 +203,10 @@
    ============================================================ */
 @media print {
   /* Force exact background and color rendering and black borders */
+  .visor-xml-container {
+    color-scheme: light;
+  }
+
   .visor-xml-container,
   .visor-xml-container * {
     -webkit-print-color-adjust: exact !important;

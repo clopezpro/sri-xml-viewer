@@ -485,7 +485,7 @@ export function parseXml(xml: string) {
     return data
   }
   catch (e: any) {
-    throw new TypeError(`Error al obtener datos del XML: ${e.message}`)
+    throw new TypeError(`Error al obtener datos del XML: ${e.message}`, { cause: e })
   }
 }
 

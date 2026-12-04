@@ -46,6 +46,8 @@ watch(() => props.text, () => {
     v-if="text"
     id="canvas"
     ref="canvas"
+    role="img"
+    :aria-label="`Código de barras de clave de acceso ${text}`"
     class="flex flex-col items-center justify-center w-full h-full"
     viewbox="0 0 210 500"
     preserveAspectRatio="none"
