@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { ref, onMounted, computed, watch } from 'vue'
 import { VisorXml, agentRetentionResolutions, getResolutionsByAgentCode } from '@sri-xml-viewer/vue'
-import { mockFactura, mockNotaCredito, mockGuiaRemision, mockLiquidacionCompra } from './mocks'
 import {
   useComprobantesDb,
   type IStoredComprobante,
@@ -11,31 +10,7 @@ import {
 import LocalHistoryModal from './components/LocalHistoryModal.vue'
 import SriResponseModal, { type ISriDebugResponse } from './components/SriResponseModal.vue'
 
-export type MockType = 'factura' | 'notaCredito' | 'guiaRemision' | 'liquidacionCompra'
-export type ComprobanteSource = 'mock' | 'sri' | 'cache' | 'upload' | 'manual'
-
-const mockConfigs: Record<MockType, { getXml: () => string; label: string; icon: string }> = {
-  factura: {
-    getXml: () => mockFactura,
-    label: 'Factura',
-    icon: 'i-carbon-receipt'
-  },
-  liquidacionCompra: {
-    getXml: () => mockLiquidacionCompra,
-    label: 'Liq. Compra',
-    icon: 'i-carbon-purchase'
-  },
-  notaCredito: {
-    getXml: () => mockNotaCredito,
-    label: 'Nota de Crédito',
-    icon: 'i-carbon-document-subtract'
-  },
-  guiaRemision: {
-    getXml: () => mockGuiaRemision,
-    label: 'Guía Remisión',
-    icon: 'i-carbon-delivery-truck'
-  }
-}
+export type ComprobanteSource = 'sri' | 'cache' | 'upload' | 'manual'
 
 function extractClaveAccesoFromXml(xml: string): string {
   if (!xml) return ''
@@ -46,10 +21,9 @@ function extractClaveAccesoFromXml(xml: string): string {
   return ''
 }
 
-const activeMock = ref<MockType | null>('factura')
-const comprobanteSource = ref<ComprobanteSource>('mock')
-const xmlInput = ref(mockFactura)
-const claveAcceso = ref(extractClaveAccesoFromXml(mockFactura))
+const comprobanteSource = ref<ComprobanteSource>('manual')
+const xmlInput = ref('')
+const claveAcceso = ref('')
 const resolutionAgentNumber = ref('')
 const companyPhone = ref('')
 const companyEmail = ref('')
@@ -127,22 +101,6 @@ watch(xmlAgenteRetencion, () => {
   }
 })
 
-function loadMock(type: MockType) {
-  if (activeMock.value === type) {
-    clearXml()
-    return
-  }
-  const config = mockConfigs[type]
-  if (config) {
-    const xml = config.getXml()
-    xmlInput.value = xml
-    claveAcceso.value = extractClaveAccesoFromXml(xml)
-    activeMock.value = type
-    comprobanteSource.value = 'mock'
-    fileError.value = ''
-  }
-}
-
 function handleFileUpload(files: File | File[] | null | undefined) {
   if (!files) return
   const file = Array.isArray(files) ? files[0] : files
@@ -154,7 +112,6 @@ function handleFileUpload(files: File | File[] | null | undefined) {
     if (typeof text === 'string') {
       xmlInput.value = text
       fileError.value = ''
-      activeMock.value = null
       comprobanteSource.value = 'upload'
       const extracted = extractClaveAccesoFromXml(text)
       if (extracted) {
@@ -172,7 +129,6 @@ function clearXml() {
   xmlInput.value = ''
   claveAcceso.value = ''
   fileError.value = ''
-  activeMock.value = null
   comprobanteSource.value = 'manual'
 }
 
@@ -180,28 +136,23 @@ function handleClearClaveAcceso() {
   clearXml()
 }
 
+function onClaveAccesoUpdate(val: string) {
+  const digits = (val || '').replace(/\D+/g, '').slice(0, 49)
+  claveAcceso.value = digits
+}
+
 watch(claveAcceso, (newVal, oldVal) => {
+  const digits = (newVal || '').replace(/\D+/g, '').slice(0, 49)
+  if (digits !== newVal) {
+    claveAcceso.value = digits
+    return
+  }
   if (oldVal && !newVal.trim() && xmlInput.value) {
     clearXml()
   }
 })
 
-watch(xmlInput, (newXml) => {
-  if (!newXml) {
-    activeMock.value = null
-    return
-  }
-  if (activeMock.value) {
-    const currentMockXml = mockConfigs[activeMock.value]?.getXml()
-    if (newXml !== currentMockXml) {
-      activeMock.value = null
-      comprobanteSource.value = 'manual'
-    }
-  }
-})
-
 async function loadStoredComprobante(item: IStoredComprobante) {
-  activeMock.value = null
   comprobanteSource.value = 'cache'
   claveAcceso.value = item.claveAcceso
   xmlInput.value = item.xml
@@ -261,7 +212,6 @@ async function searchByClave() {
     // 1. Verificar si ya existe en la base de datos local (IndexedDB)
     const cached = await getComprobante(cleanClave)
     if (cached) {
-      activeMock.value = null
       comprobanteSource.value = 'cache'
       xmlInput.value = cached.xml
       loading.value = false
@@ -282,7 +232,6 @@ async function searchByClave() {
     lastSriResponse.value = response
 
     if (response.success && response.xml) {
-      activeMock.value = null
       comprobanteSource.value = 'sri'
       xmlInput.value = response.xml
       
@@ -594,10 +543,15 @@ useHead({
       </a>
 
       <!-- Top Header / SEO & Branding -->
-      <header class="max-w-7xl mt-1 mx-auto bg-default border border-default rounded-xl p-2 print:hidden">
-        <h1 class="text-2xl lg:text-3xl font-black text-highlighted">
-          Lector online de comprobantes electrónicos de Ecuador
-        </h1>
+      <header class="max-w-7xl w-full mx-auto px-4 sm:px-0 pt-5 pb-3 border-b border-default/60 print:hidden">
+        <div class="flex flex-col gap-0.5">
+          <h1 class="text-lg sm:text-xl font-semibold tracking-tight text-highlighted">
+            Lector online de comprobantes electrónicos de Ecuador
+          </h1>
+          <p class="text-xs text-muted">
+            Consulta por clave de acceso del SRI o visualiza archivos XML en formato RIDE.
+          </p>
+        </div>
       </header>
 
       <main
@@ -821,64 +775,31 @@ useHead({
         </section>
         
         <!-- Input Panel (Left, 4 columns) -->
-        <section class="lg:col-span-4 bg-default border border-default rounded-xl p-6 space-y-6 print:hidden">
-          <template v-if="claveAcceso.length==0">
-            <div>
-              <h2 class="text-sm font-black text-dimmed uppercase tracking-widest mb-1">
-                Con Comprobante XML
-              </h2>
-              <p class="text-xs text-muted">
-                Sube un archivo .xml descargado del SRI o elige uno de los comprobantes de ejemplo.
-              </p>
-            </div>
-  
-            <!-- File Upload Area -->
-            <UFileUpload
-              :preview="false"
-              accept=".xml"
-              color="primary"
-              label="Seleccionar o soltar archivo .xml"
-              description="Tamaño máximo 5MB"
-              @update:model-value="handleFileUpload"
-            />
-          </template>
+        <section class="lg:col-span-4 bg-default border border-default rounded-xl p-6 space-y-5 print:hidden">
+          <div>
+            <h2 class="text-sm font-black text-dimmed uppercase tracking-widest mb-1">
+              Cargar Comprobante XML
+            </h2>
+            <p class="text-xs text-muted">
+              Sube un archivo .xml descargado del SRI para visualizarlo e imprimirlo.
+            </p>
+          </div>
+
+          <!-- File Upload Area -->
+          <UFileUpload
+            :preview="false"
+            accept=".xml"
+            color="primary"
+            label="Seleccionar o soltar archivo .xml"
+            description="Tamaño máximo 5MB"
+            @update:model-value="handleFileUpload"
+          />
 
           <div
             v-if="fileError"
             class="text-xs text-error font-bold bg-error/10 p-3 border border-error/20 rounded-xl"
           >
             {{ fileError }}
-          </div>
-
-          <!-- Mock Loader Buttons -->
-          <div>
-            <div class="flex items-center justify-between mb-2">
-              <p class="text-[10px] font-black text-dimmed uppercase tracking-wider">
-                Comprobantes de Ejemplo
-              </p>
-              <UBadge
-                v-if="activeMock"
-                color="warning"
-                variant="subtle"
-                size="xs"
-              >
-                Ejemplo activo
-              </UBadge>
-            </div>
-            <div class="grid grid-cols-2 gap-2">
-              <UButton
-                v-for="(config, key) in mockConfigs"
-                :key="key"
-                class="justify-center transition-all"
-                :variant="activeMock === key ? 'solid' : 'outline'"
-                :color="activeMock === key ? 'primary' : 'neutral'"
-                :icon="activeMock === key ? 'i-carbon-checkmark' : config.icon"
-                :aria-pressed="activeMock === key"
-                @click="loadMock(key)"
-              >
-                {{ config.label }}
-              </UButton>
-            </div>
           </div>
 
           <!-- Quick XML actions when a document is loaded -->
@@ -962,135 +883,153 @@ useHead({
         </section>
 
         <!-- View Panel (Right, 8 columns) -->
-        <section class="lg:col-span-8 space-y-2 ">
+        <section class="lg:col-span-8 space-y-2">
           <!-- Toolbar (clave de acceso, buscar, acciones) -->
-          <div class="flex justify-between gap-2 bg-default print:hidden">
-            <div class="flex flex-1 w-full gap-1">
-              <UFieldGroup
+          <div class="bg-default border border-default rounded-xl p-2.5 space-y-2 print:hidden">
+            <search class="w-full">
+              <form
                 class="w-full"
-                :ui="{
-                  base:'w-full'
-                }"
+                @submit.prevent="searchByClave"
               >
-                <UTooltip
-                  text="Ingresa la clave de acceso de 49 dígitos del comprobante para buscarlo en el SRI; si no responde, reintenta la consulta."
-                  placement="bottom"
+                <UFieldGroup
+                  size="xl"
+                  class="w-full"
+                  :ui="{
+                    base: 'w-full'
+                  }"
                 >
                   <UInput
-                    v-model="claveAcceso"
+                    :modelValue="claveAcceso"
+                    type="text"
+                    size="xl"
                     class="w-full"
                     :ui="{
-                      base:'tabular-nums font-mono text-xs! h-full w-full',
-                      trailing: 'pe-1'
+                      base: 'tabular-nums font-mono text-base! tracking-tight min-h-12 w-full',
+                      trailing: 'pe-1.5'
                     }"
                     inputmode="numeric"
-                    maxlength="49"
+                    pattern="[0-9]*"
                     autocorrect="off"
                     autocapitalize="none"
                     spellcheck="false"
                     enterkeyhint="search"
                     aria-label="Clave de acceso de 49 dígitos"
-                    icon="i-carbon-virtual-column-key" 
-                    placeholder="0101010101010101010101010101010101010101 49 dígitos"
+                    icon="i-carbon-virtual-column-key"
+                    placeholder="Ingresa o pega la clave de acceso (49 dígitos)"
                     :disabled="loading"
-                    @keydown.enter="searchByClave"
+                    @update:model-value="onClaveAccesoUpdate"
                   >
                     <template
                       v-if="claveAcceso.length > 0 && !loading"
                       #trailing
                     >
                       <UButton
+                        type="button"
                         color="neutral"
-                        variant="link"
-                        size="xs"
+                        variant="ghost"
+                        size="sm"
                         icon="i-carbon-close"
                         aria-label="Limpiar clave de acceso"
+                        title="Limpiar clave de acceso"
                         @click="handleClearClaveAcceso"
                       />
                     </template>
                   </UInput>
-                </UTooltip>
-                <UTooltip
-                  v-if="claveAcceso.length > 0"
-                  text="Buscar comprobante en el SRI por clave de acceso (49 dígitos)"
-                  placement="bottom"
-                >
+                  <UTooltip
+                    text="Buscar comprobante en el SRI por clave de acceso (49 dígitos)"
+                    placement="bottom"
+                  >
+                    <UButton
+                      type="submit"
+                      size="xl"
+                      class="min-h-12 shrink-0"
+                      icon="i-carbon-search"
+                      variant="solid"
+                      color="primary"
+                      aria-label="Buscar"
+                      :label="loading ? 'Buscando...' : 'Buscar'"
+                      :loading="loading"
+                    />
+                  </UTooltip>
+                  <UTooltip
+                    v-if="xmlInput"
+                    text="Descargar Archivo XML"
+                    placement="bottom"
+                  >
+                    <UButton
+                      type="button"
+                      size="xl"
+                      class="min-h-12 shrink-0"
+                      icon="i-carbon-arrow-shift-down"
+                      variant="solid"
+                      label="XML"
+                      color="error"
+                      @click="downloadXml"
+                    />
+                  </UTooltip>
+                </UFieldGroup>
+              </form>
+            </search>
+
+            <div class="flex flex-wrap items-center justify-between gap-2 pt-0.5">
+              <span
+                class="text-xs font-mono tabular-nums"
+                :class="claveAcceso.length === 49 ? 'text-primary font-semibold' : 'text-muted'"
+              >
+                {{ claveAcceso.length }}/49 dígitos
+              </span>
+
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <UColorModeButton />
+                <ClientOnly>
+                  <input
+                    ref="logoInputRef"
+                    type="file"
+                    accept="image/*"
+                    class="hidden"
+                    @change="onLogoChange"
+                  >
+                  <LocalHistoryModal
+                    :items="storedList"
+                    @load="loadStoredComprobante"
+                    @remove="handleRemoveStored"
+                    @clear="handleClearAll"
+                  />
+                  <UTooltip
+                    v-if="lastSriResponse"
+                    text="Ver respuesta técnica del SRI de la última consulta"
+                    placement="bottom"
+                  >
+                    <UButton
+                      icon="i-carbon-debug"
+                      :color="lastSriResponse.success ? 'neutral' : 'warning'"
+                      variant="outline"
+                      aria-label="Ver respuesta técnica del SRI"
+                      @click="isSriModalOpen = true"
+                    />
+                  </UTooltip>
+                  <UTooltip
+                    text="Cargar o quitar logo de la empresa"
+                    placement="bottom"
+                  >
+                    <UButton
+                      icon="i-carbon-image"
+                      :color="logoUrl ? 'error' : 'neutral'"
+                      variant="outline"
+                      :title="logoUrl ? 'Quitar logo cargado' : 'Cargar logo de la empresa'"
+                      @click="handleLogoClick"
+                    />
+                  </UTooltip>
                   <UButton
-                    icon="i-carbon-search"
-                    variant="solid"
+                    icon="i-carbon-printer"
                     color="primary"
-                    aria-label="Buscar"
-                    :label="loading ? 'Buscando...' : 'Buscar'"
-                    :loading="loading"
-                    @click="searchByClave"
-                  />
-                </UTooltip> 
-                <UTooltip
-                  v-if="xmlInput"
-                  text="Descargar Archivo XML"
-                  placement="bottom"
-                >
-                  <UButton 
-                    icon="i-carbon-arrow-shift-down"
-                    variant="solid"
-                    label="XML"
-                    color="error"
-                    @click="downloadXml"
-                  />
-                </UTooltip>
-              </UFieldGroup>
-            </div>
-           
-            <div class="flex items-center gap-1.5">
-              <UColorModeButton />
-              <ClientOnly>
-                <input
-                  ref="logoInputRef"
-                  type="file"
-                  accept="image/*"
-                  class="hidden"
-                  @change="onLogoChange"
-                >
-                <LocalHistoryModal
-                  :items="storedList"
-                  @load="loadStoredComprobante"
-                  @remove="handleRemoveStored"
-                  @clear="handleClearAll"
-                />
-                <UTooltip
-                  v-if="lastSriResponse"
-                  text="Ver respuesta técnica del SRI de la última consulta"
-                  placement="bottom"
-                >
-                  <UButton
-                    icon="i-carbon-debug"
-                    :color="lastSriResponse.success ? 'neutral' : 'warning'"
                     variant="outline"
-                    aria-label="Ver respuesta técnica del SRI"
-                    @click="isSriModalOpen = true"
-                  />
-                </UTooltip>
-                <UTooltip
-                  text="Cargar o quitar logo de la empresa"
-                  placement="bottom"
-                >
-                  <UButton
-                    icon="i-carbon-image"
-                    :color="logoUrl ? 'error' : 'neutral'"
-                    variant="outline"
-                    :title="logoUrl ? 'Quitar logo cargado' : 'Cargar logo de la empresa'"
-                    @click="handleLogoClick"
-                  />
-                </UTooltip>
-                <UButton
-                  icon="i-carbon-printer" 
-                  color="primary"
-                  variant="outline"
-                  @click="print"
-                >                  
-                  <span>Imprimir</span>
-                </UButton>
-              </ClientOnly>
+                    @click="print"
+                  >
+                    <span>Imprimir</span>
+                  </UButton>
+                </ClientOnly>
+              </div>
             </div>
           </div>
           <div
@@ -1162,7 +1101,7 @@ useHead({
                 Visor Listo
               </h3>
               <p class="text-sm text-muted max-w-md mx-auto">
-                Por favor, pega el contenido XML de un comprobante en el panel de la izquierda o carga un archivo XML para visualizarlo de forma estructurada.
+                Ingresa la clave de acceso de 49 dígitos arriba o carga un archivo .xml en el panel de la izquierda para visualizar tu comprobante.
               </p>
             </div>
           </div>
@@ -1172,31 +1111,6 @@ useHead({
             v-else
             class="sri-xml-viewer bg-default border border-default rounded-xl overflow-hidden"
           >
-            <!-- Banner informativo si el comprobante visualizado es un MOCK de ejemplo -->
-            <div
-              v-if="activeMock"
-              class="bg-warning/10 border-b border-warning/20 px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 print:hidden"
-            >
-              <div class="flex items-center gap-2 min-w-0">
-                <UIcon
-                  name="i-carbon-information"
-                  class="w-4 h-4 text-warning shrink-0"
-                />
-                <p class="text-xs text-highlighted">
-                  <span class="font-bold">Comprobante de Ejemplo ({{ mockConfigs[activeMock]?.label }}):</span>
-                  <span class="text-muted ml-1">Datos de prueba con fines ilustrativos. No corresponde a una consulta real del SRI.</span>
-                </p>
-              </div>
-              <UButton
-                size="xs"
-                variant="ghost"
-                color="warning"
-                icon="i-carbon-close"
-                label="Quitar ejemplo"
-                @click="clearXml"
-              />
-            </div>
-
             <div class="p-6 overflow-x-auto w-full">
               <div class="min-w-[800px] lg:min-w-0 print:min-w-0">
                 <VisorXml
