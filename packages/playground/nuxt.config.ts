@@ -38,8 +38,8 @@ export default defineNuxtConfig({
           content: 'descargar factura con clave de acceso, lector de comprobantes electronicos, lector online de comprobantes electronicos de ecuador, consultar factura sri con clave de acceso, descargar factura sri, lector xml sri, visor sri, ride sri, facturacion electronica ecuador, retenciones sri, notas de credito sri, liquidaciones de compra sri, guias de remision sri, comprobantes electronicos ecuador, conversor sri xml a pdf, sxv, sri ecuador'
         },
         { name: 'author', content: 'Christian Lopez (clopezpro)' },
-        { name: 'theme-color', media: '(prefers-color-scheme: light)', content: '#eff6f2' },
-        { name: 'theme-color', media: '(prefers-color-scheme: dark)', content: '#0b1411' },
+        { name: 'theme-color', media: '(prefers-color-scheme: light)', content: '#059669' },
+        { name: 'theme-color', media: '(prefers-color-scheme: dark)', content: '#09090b' },
         // Open Graph / Facebook / WhatsApp / LinkedIn
         { property: 'og:type', content: 'website' },
         { property: 'og:url', content: 'https://sxv.clopezpro.com/' },
