@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, onMounted, computed, watch } from 'vue'
+import { ref, onMounted, onUnmounted, computed, watch } from 'vue'
 import { VisorXml, agentRetentionResolutions, getResolutionsByAgentCode } from '@sri-xml-viewer/vue'
 import {
   useComprobantesDb,
@@ -43,6 +43,50 @@ const isSriModalOpen = ref(false)
 const fileError = ref('')
 const loading = ref(false)
 const toast = useToast()
+
+/* ---------- Placeholder: mensaje con efecto de tipeo ---------- */
+
+const placeholderMessage = 'Cargue algún documento electrónico del SRI Ecuador'
+const typedMessage = ref(placeholderMessage)
+let typeTimer: ReturnType<typeof setInterval> | null = null
+
+function startTyping() {
+  if (import.meta.server) return
+
+  if (typeTimer) {
+    clearInterval(typeTimer)
+    typeTimer = null
+  }
+
+  // Con «reducir movimiento» se muestra el texto completo, sin animar
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    typedMessage.value = placeholderMessage
+    return
+  }
+
+  typedMessage.value = ''
+  let index = 0
+  typeTimer = setInterval(() => {
+    index += 1
+    typedMessage.value = placeholderMessage.slice(0, index)
+    if (index >= placeholderMessage.length && typeTimer) {
+      clearInterval(typeTimer)
+      typeTimer = null
+    }
+  }, 45)
+}
+
+watch(xmlInput, (value, oldValue) => {
+  if (!value && oldValue) startTyping()
+})
+
+watch(loading, (value, oldValue) => {
+  if (oldValue && !value && !xmlInput.value) startTyping()
+})
+
+onUnmounted(() => {
+  if (typeTimer) clearInterval(typeTimer)
+})
 
 const {
   getComprobante,
@@ -444,6 +488,8 @@ const print = () => {
 /* ---------- Persistencia de parámetros ---------- */
 
 onMounted(async () => {
+  if (!xmlInput.value) startTyping()
+
   if (typeof window !== 'undefined') {
     const savedLogo = localStorage.getItem('sri_visor_logo')
     if (savedLogo) {
@@ -825,13 +871,90 @@ useHead({
               </div>
             </div>
           </div>
-          <!-- Placeholder -->
-          <div v-else
-          class="h-screen sri-xml-viewer mt-6 mb-2 overflow-hidden rounded-none border-dashed border border-accented bg-default">
-            <!-- Desing mocup -->
-             <div class="md:text-2xl m-auto">
-              Carge algun Documento electronico Del SRI Ecuador
-             </div>
+          <!-- Placeholder: mensaje tipeado + skeleton del RIDE -->
+          <div
+            v-else
+            class="mt-6 mb-2 overflow-hidden rounded-none border border-dashed border-accented bg-default print:hidden"
+            :aria-busy="loading ? 'true' : undefined"
+          >
+            <div class="flex flex-col items-center px-4 py-10 text-center sm:py-12">
+              <UIcon
+                :name="loading ? 'i-heroicons-arrow-path' : 'i-heroicons-document-text'"
+                :class="['mb-3 size-8 shrink-0 text-muted', loading && 'animate-spin motion-reduce:animate-none']"
+              />
+              <p
+                class="text-base font-medium text-highlighted sm:text-lg"
+                :aria-label="loading ? undefined : placeholderMessage"
+              >
+                <span v-if="loading">Consultando el comprobante…</span>
+                <template v-else>
+                  <span aria-hidden="true">{{ typedMessage }}</span><span
+                    aria-hidden="true"
+                    class="typewriter-caret ml-0.5 inline-block h-[1.05em] w-0.5 bg-primary"
+                  />
+                </template>
+              </p>
+              <p class="mt-2 max-w-md text-sm text-muted">
+                Busca por clave de acceso, sube un archivo XML o pega el contenido del comprobante.
+              </p>
+            </div>
+
+            <div
+              class="animate-pulse space-y-6 border-t border-dashed border-accented p-4 motion-reduce:animate-none sm:p-6"
+              aria-hidden="true"
+            >
+              <!-- Membrete: emisor y clave de acceso -->
+              <div class="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+                <div class="flex items-start gap-3">
+                  <div class="size-14 shrink-0 rounded-md bg-elevated" />
+                  <div class="space-y-2">
+                    <div class="h-4 w-40 rounded-md bg-elevated" />
+                    <div class="h-3 w-56 rounded-md bg-elevated" />
+                    <div class="h-3 w-32 rounded-md bg-elevated" />
+                  </div>
+                </div>
+
+                <div class="w-full space-y-2 sm:w-64">
+                  <div class="h-3 w-24 rounded-md bg-elevated" />
+                  <div class="h-9 w-full rounded-md bg-elevated" />
+                  <div class="h-3 w-28 rounded-md bg-elevated" />
+                </div>
+              </div>
+
+              <!-- Datos del comprobante -->
+              <div class="grid grid-cols-1 gap-3 sm:grid-cols-3">
+                <div
+                  v-for="n in 3"
+                  :key="`dato-${n}`"
+                  class="h-14 rounded-md bg-elevated"
+                />
+              </div>
+
+              <!-- Detalle -->
+              <div class="space-y-2">
+                <div class="h-8 w-full rounded-md bg-accented" />
+                <div
+                  v-for="n in 5"
+                  :key="`fila-${n}`"
+                  class="flex items-center gap-3"
+                >
+                  <div class="h-5 w-16 shrink-0 rounded-md bg-elevated" />
+                  <div class="h-5 flex-1 rounded-md bg-elevated" />
+                  <div class="h-5 w-20 shrink-0 rounded-md bg-elevated" />
+                  <div class="h-5 w-20 shrink-0 rounded-md bg-elevated" />
+                  <div class="h-5 w-24 shrink-0 rounded-md bg-elevated" />
+                </div>
+              </div>
+
+              <!-- Totales -->
+              <div class="flex justify-end">
+                <div class="w-full space-y-2 sm:w-64">
+                  <div class="h-4 w-full rounded-md bg-elevated" />
+                  <div class="h-4 w-5/6 rounded-md bg-elevated" />
+                  <div class="h-6 w-2/3 rounded-md bg-accented" />
+                </div>
+              </div>
+            </div>
           </div>
         </div>
 
@@ -865,6 +988,28 @@ useHead({
 </template>
 
 <style>
+/* Placeholder: cursor parpadeante del efecto de tipeo */
+@keyframes typewriter-caret {
+  0%,
+  100% {
+    opacity: 1;
+  }
+
+  50% {
+    opacity: 0;
+  }
+}
+
+.typewriter-caret {
+  animation: typewriter-caret 1s step-end infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .typewriter-caret {
+    animation: none;
+  }
+}
+
 /* Print Styles to output just the invoice viewer */
 @media print {
   /* Force exact color reproduction of backgrounds and borders */
