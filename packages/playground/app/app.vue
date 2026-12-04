@@ -621,14 +621,12 @@ useHead({
           </div>
 
           <div class="flex shrink-0 items-center gap-1.5">
-            <ClientOnly>
-              <LocalHistoryModal
-                :items="storedList"
-                @load="loadStoredComprobante"
-                @remove="handleRemoveStored"
-                @clear="handleClearAll"
-              />
-            </ClientOnly>
+            <LocalHistoryModal
+              :items="storedList"
+              @load="loadStoredComprobante"
+              @remove="handleRemoveStored"
+              @clear="handleClearAll"
+            />
 
             <UTooltip
               text="Personalizar el RIDE: logo, contacto y resolución"
