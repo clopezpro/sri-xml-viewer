@@ -14,22 +14,26 @@ import SriResponseModal, { type ISriDebugResponse } from './components/SriRespon
 export type MockType = 'factura' | 'notaCredito' | 'guiaRemision' | 'liquidacionCompra'
 export type ComprobanteSource = 'mock' | 'sri' | 'cache' | 'upload' | 'manual'
 
-const mockConfigs: Record<MockType, { getXml: () => string; label: string }> = {
+const mockConfigs: Record<MockType, { getXml: () => string; label: string; icon: string }> = {
   factura: {
     getXml: () => mockFactura,
-    label: 'Factura'
+    label: 'Factura',
+    icon: 'i-carbon-receipt'
   },
   liquidacionCompra: {
     getXml: () => mockLiquidacionCompra,
-    label: 'Liq. Compra'
+    label: 'Liq. Compra',
+    icon: 'i-carbon-purchase'
   },
   notaCredito: {
     getXml: () => mockNotaCredito,
-    label: 'Nota de Crédito'
+    label: 'Nota de Crédito',
+    icon: 'i-carbon-document-subtract'
   },
   guiaRemision: {
     getXml: () => mockGuiaRemision,
-    label: 'Guía Remisión'
+    label: 'Guía Remisión',
+    icon: 'i-carbon-delivery-truck'
   }
 }
 
@@ -52,6 +56,7 @@ const companyEmail = ref('')
 const logoUrl = ref('')
 const logoInputRef = ref<HTMLInputElement | null>(null)
 const isParamsOpen = ref(false)
+const isRawXmlOpen = ref(false)
 
 const lastSriResponse = ref<ISriDebugResponse | null>(null)
 const isSriModalOpen = ref(false)
@@ -580,15 +585,26 @@ useHead({
 
 <template>
   <UApp>
-    <div class="min-h-screen bg-muted flex flex-col gap-4 transition-colors duration-300 font-sans antialiased">
+    <div class="min-h-dvh bg-muted flex flex-col gap-4 transition-colors duration-300 font-sans antialiased">
+      <a
+        href="#main-content"
+        class="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:px-3 focus:py-2 focus:rounded-lg focus:bg-primary focus:text-inverted focus:text-xs focus:font-semibold print:hidden"
+      >
+        Saltar al contenido principal
+      </a>
+
       <!-- Top Header / SEO & Branding -->
       <header class="max-w-7xl mt-1 mx-auto bg-default border border-default rounded-xl p-2 print:hidden">
-        <h1 class="text-2xl lg:text-3xl font-black text-highlighted ">
+        <h1 class="text-2xl lg:text-3xl font-black text-highlighted">
           Lector online de comprobantes electrónicos de Ecuador
         </h1>
       </header>
 
-      <main class=" max-w-7xl mx-auto  lg:w-full grid grid-cols-1 lg:grid-cols-12 gap-2 items-start">
+      <main
+        id="main-content"
+        tabindex="-1"
+        class="max-w-7xl mx-auto lg:w-full grid grid-cols-1 lg:grid-cols-12 gap-2 items-start focus:outline-none"
+      >
         <!-- Optional Presentation Parameters (Progressive Disclosure) -->
         <section class="lg:col-span-12 print:hidden">
           <UCollapsible
@@ -596,11 +612,14 @@ useHead({
             :unmountOnHide="false"
             class="w-full"
           >
-            <div
-              class="bg-default border border-default rounded-xl p-3 sm:p-4 flex flex-wrap items-center justify-between gap-3 transition-colors hover:border-accented cursor-pointer select-none"
-              @click="isParamsOpen = !isParamsOpen"
-            >
-              <div class="flex items-center gap-3 min-w-0">
+            <div class="bg-default border border-default rounded-xl p-3 sm:p-4 flex flex-wrap items-center justify-between gap-3 transition-colors hover:border-accented">
+              <button
+                type="button"
+                class="flex items-center gap-3 min-w-0 flex-1 text-left cursor-pointer select-none focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2 rounded-lg"
+                :aria-expanded="isParamsOpen"
+                aria-controls="ride-params-content"
+                @click="isParamsOpen = !isParamsOpen"
+              >
                 <div class="w-8 h-8 rounded-lg bg-primary/10 text-primary flex items-center justify-center shrink-0">
                   <UIcon
                     name="i-carbon-settings-adjust"
@@ -617,12 +636,9 @@ useHead({
                     Personaliza logo, datos de contacto y resolución oficial en el membrete del comprobante.
                   </p>
                 </div>
-              </div>
+              </button>
 
-              <div
-                class="flex items-center gap-2 shrink-0"
-                @click.stop
-              >
+              <div class="flex items-center gap-2 shrink-0">
                 <UButton
                   v-if="activeParamsCount > 0"
                   size="xs"
@@ -639,6 +655,7 @@ useHead({
                   size="xs"
                   :icon="isParamsOpen ? 'i-carbon-chevron-up' : 'i-carbon-chevron-down'"
                   :aria-expanded="isParamsOpen"
+                  aria-controls="ride-params-content"
                   :aria-label="isParamsOpen ? 'Contraer parámetros de presentación' : 'Expandir parámetros de presentación'"
                   @click="isParamsOpen = !isParamsOpen"
                 />
@@ -646,7 +663,10 @@ useHead({
             </div>
 
             <template #content>
-              <div class="mt-2 bg-default border border-default rounded-xl p-4 sm:p-5 space-y-4 shadow-xs">
+              <div
+                id="ride-params-content"
+                class="mt-2 bg-default border border-default rounded-xl p-4 sm:p-5 space-y-4 shadow-xs"
+              >
                 <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4 items-start">
                   <!-- 1. Logo de la Empresa -->
                   <UFormField
@@ -735,6 +755,9 @@ useHead({
                   >
                     <UInput
                       v-model="companyPhone"
+                      type="tel"
+                      inputmode="tel"
+                      autocomplete="tel"
                       icon="i-carbon-phone"
                       placeholder="Ej. 0991234567"
                       size="sm"
@@ -765,6 +788,11 @@ useHead({
                   >
                     <UInput
                       v-model="companyEmail"
+                      type="email"
+                      autocomplete="email"
+                      autocorrect="off"
+                      autocapitalize="none"
+                      spellcheck="false"
                       icon="i-carbon-email"
                       placeholder="Ej. info@empresa.com"
                       size="sm"
@@ -800,7 +828,7 @@ useHead({
                 Con Comprobante XML
               </h2>
               <p class="text-xs text-muted">
-                Sube un archivo .xml descargado del SRI o pega el contenido directamente en Contenido XML más abajo.
+                Sube un archivo .xml descargado del SRI o elige uno de los comprobantes de ejemplo.
               </p>
             </div>
   
@@ -838,95 +866,106 @@ useHead({
               </UBadge>
             </div>
             <div class="grid grid-cols-2 gap-2">
-              <UButton 
+              <UButton
+                v-for="(config, key) in mockConfigs"
+                :key="key"
                 class="justify-center transition-all"
-                :variant="activeMock === 'factura' ? 'solid' : 'outline'"
-                :color="activeMock === 'factura' ? 'primary' : 'neutral'"
-                :icon="activeMock === 'factura' ? 'i-carbon-checkmark' : undefined"
-                @click="loadMock('factura')"
+                :variant="activeMock === key ? 'solid' : 'outline'"
+                :color="activeMock === key ? 'primary' : 'neutral'"
+                :icon="activeMock === key ? 'i-carbon-checkmark' : config.icon"
+                :aria-pressed="activeMock === key"
+                @click="loadMock(key)"
               >
-                📄 Factura
-              </UButton>
-              <UButton 
-                class="justify-center transition-all"
-                :variant="activeMock === 'liquidacionCompra' ? 'solid' : 'outline'"
-                :color="activeMock === 'liquidacionCompra' ? 'primary' : 'neutral'"
-                :icon="activeMock === 'liquidacionCompra' ? 'i-carbon-checkmark' : undefined"
-                @click="loadMock('liquidacionCompra')"
-              >
-                📄 Liq. Compra
-              </UButton>
-              <UButton 
-                class="justify-center transition-all"
-                :variant="activeMock === 'notaCredito' ? 'solid' : 'outline'"
-                :color="activeMock === 'notaCredito' ? 'primary' : 'neutral'"
-                :icon="activeMock === 'notaCredito' ? 'i-carbon-checkmark' : undefined"
-                @click="loadMock('notaCredito')"
-              >
-                📄 Nota de Crédito
-              </UButton>
-              <UButton 
-                class="justify-center transition-all"
-                :variant="activeMock === 'guiaRemision' ? 'solid' : 'outline'"
-                :color="activeMock === 'guiaRemision' ? 'primary' : 'neutral'"
-                :icon="activeMock === 'guiaRemision' ? 'i-carbon-checkmark' : undefined"
-                @click="loadMock('guiaRemision')"
-              >
-                📄 Guía Remisión
+                {{ config.label }}
               </UButton>
             </div>
           </div>
 
-        
+          <!-- Quick XML actions when a document is loaded -->
+          <div
+            v-if="xmlInput"
+            class="flex flex-wrap gap-2 pt-1"
+          >
+            <UButton
+              size="sm"
+              icon="i-carbon-download"
+              variant="soft"
+              color="primary"
+              class="flex-1 justify-center"
+              @click="downloadXml"
+            >
+              Descargar XML
+            </UButton>
+            <UButton
+              size="sm"
+              icon="i-carbon-close"
+              variant="soft"
+              color="error"
+              class="flex-1 justify-center"
+              @click="clearXml"
+            >
+              Limpiar
+            </UButton>
+          </div>
 
-          <!-- Raw Textarea Input -->
-          <div class="space-y-2">
-            <div class="flex items-center justify-between">
-              <label
-                for="xml-raw-input"
-                class="text-[10px] font-black text-dimmed uppercase tracking-wider"
-              >Contenido XML Raw</label>
-              <div class="flex gap-2">
-                <UButton 
-                  v-if="xmlInput" 
-                  size="sm"
-                  icon="i-carbon-download"
-                  variant="soft"
-                  color="primary"
-                  @click="downloadXml"
-                >
-                  Descargar XML
-                </UButton>
-                <UButton 
-                  v-if="xmlInput" 
-                  size="sm"
-                  icon="i-carbon-close"
-                  variant="soft"
-                  color="error"
-                  @click="clearXml"
-                >
-                  Limpiar
-                </UButton>
+          <!-- Progressive Disclosure: Raw XML Code (collapsed by default) -->
+          <UCollapsible
+            v-model:open="isRawXmlOpen"
+            :unmountOnHide="false"
+            class="w-full border-t border-default pt-4"
+          >
+            <button
+              type="button"
+              class="w-full flex items-center justify-between gap-2 text-left py-1.5 px-2 -mx-2 rounded-lg hover:bg-muted/60 transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2"
+              :aria-expanded="isRawXmlOpen"
+              aria-controls="xml-raw-panel"
+              @click="isRawXmlOpen = !isRawXmlOpen"
+            >
+              <span class="flex items-center gap-2 text-xs font-semibold text-muted">
+                <UIcon
+                  name="i-carbon-code"
+                  class="w-4 h-4 shrink-0"
+                />
+                <span>{{ isRawXmlOpen ? 'Ocultar código XML' : 'Ver o pegar código XML' }}</span>
+              </span>
+              <UIcon
+                :name="isRawXmlOpen ? 'i-carbon-chevron-up' : 'i-carbon-chevron-down'"
+                class="w-4 h-4 text-muted shrink-0"
+              />
+            </button>
+
+            <template #content>
+              <div
+                id="xml-raw-panel"
+                class="mt-3 space-y-2"
+              >
+                <label
+                  for="xml-raw-input"
+                  class="block text-[10px] font-black text-dimmed uppercase tracking-wider"
+                >Contenido XML (avanzado)</label>
+                <UTextarea
+                  id="xml-raw-input"
+                  v-model="xmlInput"
+                  placeholder="Pega el contenido XML de tu comprobante aquí..."
+                  color="neutral"
+                  variant="outline"
+                  autocorrect="off"
+                  autocapitalize="none"
+                  spellcheck="false"
+                  class="font-mono text-[10px] w-full"
+                  :rows="12"
+                  size="md"
+                />
               </div>
-            </div>
-            <UTextarea 
-              id="xml-raw-input"
-              v-model="xmlInput" 
-              placeholder="Pega el contenido XML de tu comprobante aquí..." 
-              color="neutral"
-              variant="outline"
-              class="font-mono text-[10px] w-full"
-              :rows="15"
-              size="md"
-            />
-          </div>
+            </template>
+          </UCollapsible>
         </section>
 
         <!-- View Panel (Right, 8 columns) -->
         <section class="lg:col-span-8 space-y-2 ">
           <!-- Toolbar (clave de acceso, buscar, acciones) -->
-          <div class="flex justify-between bg-default print:hidden">
-            <div class="flex flex-1  w-full  gap-1">
+          <div class="flex justify-between gap-2 bg-default print:hidden">
+            <div class="flex flex-1 w-full gap-1">
               <UFieldGroup
                 class="w-full"
                 :ui="{
@@ -934,8 +973,8 @@ useHead({
                 }"
               >
                 <UTooltip
-                  text="Ingresa la clave de acceso de 49 dígitos del comprobante para buscarlo en el SRI aplica tiempo de espera si el SRI no responde, reintentar la consulta."
-                  placement="input"
+                  text="Ingresa la clave de acceso de 49 dígitos del comprobante para buscarlo en el SRI; si no responde, reintenta la consulta."
+                  placement="bottom"
                 >
                   <UInput
                     v-model="claveAcceso"
@@ -944,6 +983,13 @@ useHead({
                       base:'tabular-nums font-mono text-xs! h-full w-full',
                       trailing: 'pe-1'
                     }"
+                    inputmode="numeric"
+                    maxlength="49"
+                    autocorrect="off"
+                    autocapitalize="none"
+                    spellcheck="false"
+                    enterkeyhint="search"
+                    aria-label="Clave de acceso de 49 dígitos"
                     icon="i-carbon-virtual-column-key" 
                     placeholder="0101010101010101010101010101010101010101 49 dígitos"
                     :disabled="loading"
@@ -965,8 +1011,8 @@ useHead({
                   </UInput>
                 </UTooltip>
                 <UTooltip
-                  v-if="claveAcceso.length > 0 "
-                  text="Buscar comprobante en el SRI por clave de acceso (49 dígitos) solo si fue emitido antes de 30 dias"
+                  v-if="claveAcceso.length > 0"
+                  text="Buscar comprobante en el SRI por clave de acceso (49 dígitos)"
                   placement="bottom"
                 >
                   <UButton
@@ -974,7 +1020,7 @@ useHead({
                     variant="solid"
                     color="primary"
                     aria-label="Buscar"
-                    :label="loading?'Buscando...':'Buscar'"
+                    :label="loading ? 'Buscando...' : 'Buscar'"
                     :loading="loading"
                     @click="searchByClave"
                   />
@@ -993,25 +1039,6 @@ useHead({
                   />
                 </UTooltip>
               </UFieldGroup>
-
-              <div
-                v-if="claveAcceso.length > 0 && !loading"
-                class="flex gap-1"
-              >
-                <UTooltip
-                 
-                  text="Limpiar campo de clave de acceso"
-                  placement="bottom"
-                >
-                  <UButton
-                    icon="i-carbon-close"
-                    variant="solid"
-                    color="error"
-                    aria-label="Limpiar"
-                    @click="handleClearClaveAcceso"
-                  />
-                </UTooltip>
-              </div>
             </div>
            
             <div class="flex items-center gap-1.5">
@@ -1262,7 +1289,7 @@ useHead({
     display: none !important;
   }
 
-  .min-h-screen {
+  .min-h-dvh {
     min-height: auto !important;
     background: transparent !important;
     gap: 0 !important;

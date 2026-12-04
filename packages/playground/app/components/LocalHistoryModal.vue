@@ -91,6 +91,11 @@ function handleClear() {
         <div v-if="items.length > 4">
           <UInput
             v-model="searchQuery"
+            type="search"
+            autocorrect="off"
+            autocapitalize="none"
+            spellcheck="false"
+            aria-label="Filtrar comprobantes guardados"
             icon="i-carbon-search"
             placeholder="Filtrar por clave de acceso, tipo o ambiente..."
             size="sm"
