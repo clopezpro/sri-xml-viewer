@@ -5,6 +5,27 @@
   --font-sans: 'Geist', sans-serif;
 }
 
+/* Tema: radio global */
+:root {
+  --ui-radius: 0.625rem;
+}
+
+/* Tema: ajustes de tokens semánticos */
+:root, .light {
+  --ui-bg: var(--ui-color-neutral-50);
+  --ui-bg-muted: var(--ui-color-neutral-100);
+  --ui-text-inverted: var(--ui-color-neutral-50);
+}
+
+.dark {
+  --ui-bg-inverted: var(--ui-color-neutral-50);
+  --ui-text-highlighted: var(--ui-color-neutral-50);
+  --ui-border-inverted: var(--ui-color-neutral-50);
+  --ui-bg: var(--ui-color-neutral-900);
+  --ui-bg-muted: var(--ui-color-neutral-800);
+  --ui-text-inverted: var(--ui-color-neutral-900);
+}
+
 :root {
   color-scheme: light dark;
 }
@@ -14,10 +35,17 @@ body {
   line-height: 1.5;
 }
 
-h1, h2, h3, th {
+h1, h2, th {
   text-wrap: balance;
 }
 
 p {
   text-wrap: pretty;
+}
+
+@layer base {
+  button:not(:disabled),
+  [role="button"]:not(:disabled) {
+    cursor: pointer;
+  }
 }
